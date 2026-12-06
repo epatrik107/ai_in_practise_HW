@@ -1,0 +1,20 @@
+{
+  "generator": "qwen2.5:7b",
+  "judge": "llama3.1:8b",
+  "n_questions": 40,
+  "judge_pass_rate": 0.45,
+  "n_rated": 20,
+  "human_pass_rate": 0.9,
+  "agreement": 0.4,
+  "cohen_kappa": -0.034482758620689585,
+  "confusion": {
+    "PASS": {
+      "PASS": 7,
+      "FAIL": 1
+    },
+    "FAIL": {
+      "PASS": 11,
+      "FAIL": 1
+    }
+  }
+}

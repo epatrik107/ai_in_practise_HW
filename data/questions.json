@@ -1,0 +1,462 @@
+[
+  {
+    "id": 1,
+    "page": 2,
+    "source": "Our agenda today ◎ Part 1 — Theory ○ Naive RAG ○ Advanced RAG ○ Beyond Advanced RAG ◎ Part 2 — In Practice ○ Hybrid Search & Reciprocal Rank Fusion ○ Evaluation without ground truth: the RAG Triad ○ Lost in the Middle & Reranking 2",
+    "question": "What are the two main parts of the lecture agenda and what topics are covered in each part?",
+    "answer": "The lecture agenda has two main parts: Part 1 covers theory, including Naive RAG, Advanced RAG, and Beyond Advanced RAG; Part 2 covers practical applications, including Hybrid Search & Reciprocal Rank Fusion, Evaluation without ground truth: the RAG Triad, and Lost in the Middle & Reranking.",
+    "judge": {
+      "reasoning": "The proposed answer accurately reflects the content of the lecture agenda, but it does not explicitly state that the two main parts are 'Theory' and 'In Practice'. While the SOURCE does mention 'Part 1 — Theory' and 'Part 2 — In Practice', the proposed answer only mentions the topics covered in each part, not the labels.",
+      "verdict": "FAIL"
+    }
+  },
+  {
+    "id": 2,
+    "page": 5,
+    "source": "Why do we need RAG? ◎ LLMs were trained on massive, general knowledge bases ◎ Knowledge base: bounded in time, suitable for general tasks ◎ RAG enables the dynamic integration of fresh, up-to-date external information. ◎ Goal: Increase the accuracy and reliability of outputs using real-world data → reduce hallucinations 5",
+    "question": "What is the primary advantage of using RAG (Retrieval-Augmented Generation) in AI systems compared to LLMs (Large Language Models) alone?",
+    "answer": "The primary advantage of using RAG is that it enables the dynamic integration of fresh, up-to-date external information, which increases the accuracy and reliability of outputs by reducing hallucinations. This is because LLMs were trained on massive, general knowledge bases that are bounded in time and suitable for general tasks, whereas RAG allows for the use of real-world data.",
+    "judge": {
+      "reasoning": "The proposed answer accurately rephrases the SOURCE, highlighting the primary advantage of RAG as the dynamic integration of fresh, up-to-date external information. This is supported by the SOURCE, which states that LLMs were trained on general knowledge bases that are bounded in time, and RAG enables the use of real-world data to increase accuracy and reliability. The answer correctly identifies the limitation of LLMs and the benefit of RAG, and every claim is supported by the SOURCE.",
+      "verdict": "PASS"
+    }
+  },
+  {
+    "id": 3,
+    "page": 8,
+    "source": "Limitations of Naive RAG ◎ Retrieval difficulties: Issues with precision and recall. Incorrect/irrelevant information may be selected, or important details might be missed. ◎ Generation difficulties: Integrating information from many sources—potentially redundant—is difficult, which can lead to incoherent and stylistically inconsistent outputs. 8",
+    "question": "What are the two main limitations of Naive RAG mentioned in the lecture slide?",
+    "answer": "The two main limitations are retrieval difficulties, which include issues with precision and recall, leading to incorrect or irrelevant information being selected or important details being missed; and generation difficulties, which involve integrating information from many sources, potentially leading to incoherent and stylistically inconsistent outputs.",
+    "judge": {
+      "reasoning": "The proposed answer is a correct rewording of the SOURCE, but it includes an extra phrase 'leading to' which is not present in the SOURCE. The answer is also slightly more verbose than necessary.",
+      "verdict": "FAIL"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 4,
+    "page": 12,
+    "source": "1.1 Indexing ◎Traditional search engines struggle to find documents that are semantically related but do not contain exact keywords. ◎Solution: Transforming documents into dense vectors using deep learning models. ◎Since databases are massive, the fundamental strategy for indexing is Approximate Nearest Neighbor Search (ANN). 12",
+    "question": "What is the main challenge traditional search engines face, and what solution is proposed to address this issue in the context of AI in practice?",
+    "answer": "The main challenge is that traditional search engines struggle to find documents that are semantically related but do not contain exact keywords. The proposed solution is to transform documents into dense vectors using deep learning models.",
+    "judge": {
+      "reasoning": "The proposed answer is correct, but it doesn't fully capture the main challenge. The SOURCE states that traditional search engines struggle to find documents that are semantically related but do not contain exact keywords, which is a more specific challenge than just 'struggling to find documents'. The proposed solution is also correct, as the SOURCE mentions transforming documents into dense vectors using deep learning models. However, the answer doesn't mention the second part of the SOURCE, which mentions Approximate Nearest Neighbor Search (ANN) as the fundamental strategy for indexing.",
+      "verdict": "FAIL"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 5,
+    "page": 13,
+    "source": "Indexing Techniques ◎ Graph-based indexes (HNSW): Restricts distance calculation to a local subgraph, significantly speeding up the search. ◎ Product Quantization (PQ): Splits vectors into segments and clusters them, reducing the time spent on distance calculation. ◎ LSH (Locality-sensitive Hashing): Maps similar vectors into the same hash bucket with high probability. 13",
+    "question": "What is the primary benefit of using Graph-based indexes like HNSW in AI applications?",
+    "answer": "The primary benefit of using Graph-based indexes like HNSW is that they restrict distance calculation to a local subgraph, significantly speeding up the search.",
+    "judge": {
+      "reasoning": "The question is clear and can be answered from the SOURCE alone. However, the proposed answer is missing a crucial detail. The SOURCE states that Graph-based indexes (HNSW) 'significantly speed up the search', but it does not explicitly state that this is the primary benefit. The SOURCE also mentions other benefits of HNSW, such as reducing the time spent on distance calculation, but these are not mentioned in the proposed answer.",
+      "verdict": "FAIL"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 6,
+    "page": 14,
+    "source": "Optimizing Indexing: ◎ Retrieval Granularity: Fine (token, phrase) vs. Coarse (passage, document) granularity. → Trade-off: Fine granularity is more demanding, coarse granularity may contain unnecessary information/noise. ◎ Chunking Strategies: Fixed token size, recursive splitting, or sliding window method. ◎ Additions: Adding metadata (timestamp, file name, page number) and hierarchical/knowledge graph indexing to leverage relationships between document levels. 14",
+    "question": "What are the trade-offs between fine and coarse retrieval granularity in indexing, and how might coarse granularity be problematic?",
+    "answer": "Fine retrieval granularity is more demanding but allows for more precise retrieval, while coarse granularity may contain unnecessary information or noise, making it less precise but potentially less resource-intensive.",
+    "judge": {
+      "reasoning": "The proposed answer accurately captures the trade-offs between fine and coarse retrieval granularity, but it could be more precise. The SOURCE mentions that fine granularity is 'more demanding', which implies a higher resource requirement, but the proposed answer only mentions it being 'more demanding' without specifying what it means. Additionally, the SOURCE states that coarse granularity 'may contain unnecessary information/noise', which is rephrased as 'making it less precise but potentially less resource-intensive'. While the meaning is preserved, the wording is slightly different.",
+      "verdict": "FAIL"
+    }
+  },
+  {
+    "id": 7,
+    "page": 16,
+    "source": "1.2 Data Modification Goal: Modifying documents in advance to improve searchability. ◎ Internal Data Augmentation: Paraphrasing existing content, summarizing, or generating complementary explanations without involving external data. ◎ External Data Enrichment: Enriching documents with metadata and facts originating from external databases or knowledge graphs. 16",
+    "question": "What are the two main methods of data modification discussed in the slide for improving searchability, and how do they differ?",
+    "answer": "The two main methods are internal data augmentation and external data enrichment. Internal data augmentation involves paraphrasing, summarizing, or generating complementary explanations of existing content without using external data. External data enrichment involves adding metadata and facts from external databases or knowledge graphs to the documents.",
+    "judge": {
+      "reasoning": "The proposed answer accurately rephrases the SOURCE, identifying the two main methods of data modification as internal data augmentation and external data enrichment. It correctly describes internal data augmentation as involving paraphrasing, summarizing, or generating complementary explanations without external data, and external data enrichment as adding metadata and facts from external databases or knowledge graphs. The answer is supported by the SOURCE, and the question is clear and can be answered from the SOURCE alone.",
+      "verdict": "PASS"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 8,
+    "page": 18,
+    "source": "1.3 Query manipulation ◎ Query Expansion: Supplementing the query with synonyms or related terms for better recall. ◎ Query Rewriting: Rephrasing or structuring the question to match the requirements of the search system. ◎ Prompt-based Rewriting: Using an LLM to understand context and rewrite the query. 18",
+    "question": "What are the three methods of query manipulation mentioned in the slide, and provide a brief description of each?",
+    "answer": "The three methods of query manipulation mentioned are Query Expansion, which involves supplementing the query with synonyms or related terms for better recall; Query Rewriting, which involves rephrasing or structuring the question to match the requirements of the search system; and Prompt-based Rewriting, which uses an LLM to understand context and rewrite the query.",
+    "judge": {
+      "reasoning": "The proposed answer accurately identifies the three methods of query manipulation mentioned in the slide: Query Expansion, Query Rewriting, and Prompt-based Rewriting. The descriptions provided for each method are also correct and supported by the SOURCE. The answer is clear and concise, and it can be answered solely from the SOURCE.",
+      "verdict": "PASS"
+    }
+  },
+  {
+    "id": 9,
+    "page": 20,
+    "source": "2. Search and Ranking ◎ Traditional methods (e.g., BM25) often ignore the semantic meaning of queries. ◎ Modern strategies use pre-trained language models (e.g., BERT) to detect semantic similarity by measuring vector distance between documents and queries. 20",
+    "question": "What is a limitation of traditional methods like BM25 in information retrieval, and how do modern strategies address this limitation using pre-trained language models like BERT?",
+    "answer": "A limitation of traditional methods like BM25 is that they often ignore the semantic meaning of queries. Modern strategies address this by using pre-trained language models like BERT to detect semantic similarity through measuring vector distance between documents and queries.",
+    "judge": {
+      "reasoning": "The proposed answer correctly identifies the limitation of traditional methods like BM25 as ignoring the semantic meaning of queries. However, it does not accurately represent how modern strategies address this limitation. The SOURCE states that modern strategies use pre-trained language models to 'detect semantic similarity by measuring vector distance between documents and queries', but the proposed answer simplifies this to 'detecting semantic similarity'. This simplification loses the nuance of the SOURCE, which implies a more specific process.",
+      "verdict": "FAIL"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 10,
+    "page": 21,
+    "source": "What happens? ◎ The architecture builds on the standard BERT model with the addition of a pooling layer. ◎ Within a Siamese network structure, the resulting architecture is further fine-tuned specifically for the task of semantic similarity assessment between sentences. ◎ During this fine-tuning process, the model learns to position the embeddings of semantically similar sentences close together in vector space, as measured by cosine distance. 21",
+    "question": "What is the purpose of the fine-tuning process in the described architecture, and how does it achieve this purpose?",
+    "answer": "The fine-tuning process in the described architecture is specifically aimed at learning to position the embeddings of semantically similar sentences close together in vector space, as measured by cosine distance. This is achieved within a Siamese network structure, where the architecture builds on the standard BERT model with the addition of a pooling layer.",
+    "judge": {
+      "reasoning": "The proposed answer is mostly correct, but it includes a minor detail that is not supported by the SOURCE. The SOURCE mentions that the architecture builds on the standard BERT model with the addition of a pooling layer, but this is not directly related to the fine-tuning process. The correct answer should focus on the purpose and achievement of the fine-tuning process.",
+      "verdict": "FAIL"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 11,
+    "page": 23,
+    "source": "Retrieval Strategies for Complex Tasks ◎ Iterative Search: Multi-step search where each step is determined by previous results. ◎ Recursive Search: Breaking down complex questions into simpler sub-questions. ◎ Adaptive Search: The model dynamically decides whether search is needed (e.g., if confidence level is low). 23",
+    "question": "What are the three retrieval strategies discussed in the lecture slide for complex tasks, and provide a brief description of each?",
+    "answer": "The three retrieval strategies discussed are Iterative Search, Recursive Search, and Adaptive Search. Iterative Search involves a multi-step search where each step is determined by previous results. Recursive Search breaks down complex questions into simpler sub-questions. Adaptive Search is a model that dynamically decides whether search is needed, such as when the confidence level is low.",
+    "judge": {
+      "reasoning": "The proposed answer accurately identifies the three retrieval strategies discussed in the lecture slide: Iterative Search, Recursive Search, and Adaptive Search. Each strategy is described in a way that is consistent with the SOURCE. The answer does not contain any extraneous information and is not missing any key details. The descriptions of each strategy are clear and concise, and can be directly supported by the SOURCE.",
+      "verdict": "PASS"
+    }
+  },
+  {
+    "id": 12,
+    "page": 25,
+    "source": "3.1 Re-Ranking ◎ Goal: Refining retrieved documents to improve the quality of generated text. Since fast (vector) search is sometimes inaccurate, the narrowed result list must be re-ranked using a much more precise model. ◎ Unsupervised: Zero-shot methods where an LLM evaluates document relevance. ◎ Supervised: Cross-encoder models trained specifically for this purpose that evaluate query-document pairs with scores. 25",
+    "question": "What is the goal of re-ranking in the context of AI-generated text, and what types of models are used for this process?",
+    "answer": "The goal of re-ranking is to refine retrieved documents to improve the quality of generated text. This process uses both unsupervised zero-shot methods where an LLM evaluates document relevance and supervised cross-encoder models trained to evaluate query-document pairs with scores.",
+    "judge": {
+      "reasoning": "The proposed answer accurately reflects the goal of re-ranking and the types of models used for this process. The SOURCE clearly states that the goal is to refine retrieved documents to improve the quality of generated text, and it mentions both unsupervised zero-shot methods and supervised cross-encoder models as being used for re-ranking. The proposed answer correctly identifies these two types of models and their roles in the re-ranking process.",
+      "verdict": "PASS"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 13,
+    "page": 27,
+    "source": "3.2 Noise Filtering ◎ Goal: ○ Reduce computational load and focus the generation phase. ◎ How: ○ Removing irrelevant or low-quality documents from the context window. ○ Can be done by tying relevance scores to thresholds, or by leveraging the LLM's self-evaluation capabilities. 27",
+    "question": "What is the primary goal of noise filtering in the context of AI generation, and how is it achieved according to the slide?",
+    "answer": "The primary goal of noise filtering is to reduce computational load and focus the generation phase. It is achieved by removing irrelevant or low-quality documents from the context window, which can be done by tying relevance scores to thresholds or leveraging the LLM's self-evaluation capabilities.",
+    "judge": {
+      "reasoning": "The proposed answer accurately reflects the primary goal and method of noise filtering as stated in the SOURCE. The SOURCE clearly mentions that the goal is to 'Reduce computational load and focus the generation phase' and that this is achieved by 'Removing irrelevant or low-quality documents from the context window'. The proposed answer correctly paraphrases these points, and every claim is supported by the SOURCE.",
+      "verdict": "PASS"
+    }
+  },
+  {
+    "id": 14,
+    "page": 30,
+    "source": "Enhancing Techniques: ◎ Query-based: Simple concatenation of the query and documents within the prompt. ◎ Summary-based: Processing multiple documents independently, then aggregating outputs while resolving conflicts. ◎ Feedback-based: Iterative refinement; the model writes a draft, then improves it through self-reflection or feedback. 30",
+    "question": "What are the three enhancing techniques mentioned in the lecture slide, and briefly describe each one?",
+    "answer": "The three enhancing techniques are: 1) Query-based, which involves simple concatenation of the query and documents within the prompt. 2) Summary-based, which processes multiple documents independently, then aggregates outputs while resolving conflicts. 3) Feedback-based, which involves iterative refinement where the model writes a draft and then improves it through self-reflection or feedback.",
+    "judge": {
+      "reasoning": "The proposed answer accurately describes the three enhancing techniques mentioned in the lecture slide. The answer is clear and concise, and every claim is supported by the SOURCE. The SOURCE explicitly mentions the three techniques and their descriptions match the proposed answer.",
+      "verdict": "PASS"
+    }
+  },
+  {
+    "id": 15,
+    "page": 33,
+    "source": "Strengths and Weaknesses of Advanced RAG Advantages: ◎ Better retrieval quality ◎ More efficient context management ◎ More flexible retrieval process Challenges: ◎ More complex implementation ◎ Higher computational requirement ◎ Risk of losing important information during context compression 33",
+    "question": "What are the main strengths and challenges of advanced RAG (Retrieval-Augmented Generation) systems as mentioned in the lecture slide?",
+    "answer": "The main strengths of advanced RAG systems include better retrieval quality, more efficient context management, and a more flexible retrieval process. However, they also face challenges such as more complex implementation, higher computational requirements, and the risk of losing important information during context compression.",
+    "judge": {
+      "reasoning": "The proposed answer accurately rephrases the lecture slide text, but it does not fully capture the nuances of the original text. Specifically, the original text mentions 'more flexible retrieval process' as a strength, but the proposed answer does not explicitly mention 'retrieval process' in this context. Additionally, the original text lists 'more complex implementation' as a challenge, but the proposed answer lists 'higher computational requirements' instead, which is a related but distinct concept.",
+      "verdict": "FAIL"
+    }
+  },
+  {
+    "id": 16,
+    "page": 35,
+    "source": "Modular RAG How does it work? ◎ Routing: An intelligent agent (LLM) decides whether to search in a vector database, SQL, or on the internet based on the question. ◎ Tool Usage: The LLM makes calls to modules iteratively. ◎ Iterative: Multiple retrievals and generations. 35",
+    "question": "What are the key components of Modular RAG as described in the lecture slide?",
+    "answer": "The key components of Modular RAG are routing, where an LLM decides the best source for information, tool usage, where the LLM makes iterative calls to modules, and iterative processing, involving multiple retrievals and generations.",
+    "judge": {
+      "reasoning": "The proposed answer is mostly correct, but it incorrectly includes 'iterative processing' as a separate component. The SOURCE actually describes 'iterative' as a characteristic of the process, not a component. The correct answer should only mention 'routing', 'tool usage', and 'iterative' as the key components.",
+      "verdict": "FAIL"
+    }
+  },
+  {
+    "id": 17,
+    "page": 36,
+    "source": "Modular RAG Modules ◎ Search Module: Search across different data sources (e.g., search engines, databases). ◎ Router Module: Selecting the best data source based on the query. ◎ Memory Module: Involving LLM memory to guide retrieval. 36",
+    "question": "What are the three main components of the Modular RAG system described in the lecture slide, and what is the function of each module?",
+    "answer": "The three main components of the Modular RAG system are the Search Module, Router Module, and Memory Module. The Search Module searches across different data sources (e.g., search engines, databases). The Router Module selects the best data source based on the query. The Memory Module involves LLM memory to guide retrieval.",
+    "judge": {
+      "reasoning": "The proposed answer accurately identifies the three main components of the Modular RAG system and their functions, which are directly supported by the SOURCE. The answer is clear and concise, and it does not contain any extraneous information.",
+      "verdict": "PASS"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 18,
+    "page": 37,
+    "source": "Modular RAG Retrieval Types ◎ Iterative Retrieval: Multiple retrievals and generations. ◎ Adaptive Retrieval: The LLM actively decides when retrieval is needed. ◎ Hybrid Retrieval: Combining semantic vector search and keyword search. 37",
+    "question": "What are the three types of modular RAG retrieval mentioned in the lecture slide, and provide a brief description of each?",
+    "answer": "The three types of modular RAG retrieval mentioned are: Iterative Retrieval, which involves multiple retrievals and generations; Adaptive Retrieval, where the LLM decides when retrieval is needed; and Hybrid Retrieval, which combines semantic vector search and keyword search.",
+    "judge": {
+      "reasoning": "The proposed answer accurately summarizes the three types of modular RAG retrieval mentioned in the SOURCE: Iterative Retrieval, Adaptive Retrieval, and Hybrid Retrieval. Each type is described in a way that is consistent with the SOURCE. The answer does not contain any extraneous information and is not a rewording of the SOURCE, but rather a concise summary of the key points.",
+      "verdict": "PASS"
+    }
+  },
+  {
+    "id": 19,
+    "page": 38,
+    "source": "Modular RAG Trade-offs ◎ Advantages: Flexibility (swapping modules), versatility for complex tasks, easy integration with other technologies (e.g., reinforcement learning, FT). ◎ Challenges: Complex optimization, higher computational resource requirements, and difficulty in ensuring consistency/alignment between different modules. 38",
+    "question": "What are the main advantages and challenges of using modular RAG (Retrieval-Augmented Generation) systems as described in the lecture slide?",
+    "answer": "The main advantages are flexibility (swapping modules), versatility for complex tasks, and easy integration with other technologies such as reinforcement learning and fine-tuning. The main challenges include complex optimization, higher computational resource requirements, and difficulty in ensuring consistency and alignment between different modules.",
+    "judge": {
+      "reasoning": "The proposed answer is mostly correct, but it contains a minor error. The SOURCE mentions 'FT' as an example of a technology that can be easily integrated with modular RAG systems, but the proposed answer incorrectly expands it to 'fine-tuning'. This is a minor detail, but it's not entirely accurate.",
+      "verdict": "FAIL"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 20,
+    "page": 39,
+    "source": "Multimodal RAG ◎ Processes data outside the text domain ○ (e.g., figures, infographics, audio). ◎ How does it work? ○ Maps images and text into a shared embedding space. ○ Sees not just the OCR-processed text, but the figure itself within context. 39",
+    "question": "What does Multimodal RAG do with data outside the text domain, and how does it process images and text together?",
+    "answer": "Multimodal RAG processes data outside the text domain, such as figures and infographics, by mapping them into a shared embedding space with text. This allows it to see not just the OCR-processed text, but also the figure itself within context.",
+    "judge": {
+      "reasoning": "The proposed answer accurately rephrases the SOURCE, but it does not fully capture the nuance of how Multimodal RAG processes images and text together. The SOURCE states that Multimodal RAG 'sees not just the OCR-processed text, but the figure itself within context', implying that it does not just map images and text into a shared space, but also considers the context in which the image is presented. The proposed answer simplifies this to a more general statement.",
+      "verdict": "FAIL"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 21,
+    "page": 41,
+    "source": "Graph RAG ◎ Graphs naturally represent relationships between entities. ◎ Builds a network graph outside vector space. ◎ Traverses graph nodes during query execution. ◎ Vector search looks for semantic similarity, but fails when answering requires building a logical chain across multiple, distant documents. ◎ Extracts entities (Persons, Places, Concepts) and relationships from documents. 41",
+    "question": "What is a key limitation of vector search when dealing with complex queries, and how does Graph RAG address this limitation?",
+    "answer": "A key limitation of vector search is that it fails when answering requires building a logical chain across multiple, distant documents. Graph RAG addresses this by traversing graph nodes during query execution, which allows it to handle complex queries that involve relationships between entities.",
+    "judge": {
+      "reasoning": "The proposed answer accurately identifies the limitation of vector search and how Graph RAG addresses it. The SOURCE clearly states that vector search fails when building a logical chain across multiple, distant documents, and Graph RAG traverses graph nodes during query execution to handle complex queries involving relationships between entities.",
+      "verdict": "PASS"
+    }
+  },
+  {
+    "id": 22,
+    "page": 42,
+    "source": "Graph RAG Pipeline ◎ Query Processor: Extracts relationships, entities, forms query structure. ◎ Retriever: Searches information in graph-based sources via entity linking and graph traversal. ◎ Organizer: Filters, re-ranks, and completes graph data, then converts structure into digestible text for the LLM. ◎ Generator: LLM or GNN-based response generation. ◎ Graph Data Sources: Can be explicit graphs or implicit graphs. 42",
+    "question": "What are the main components of the Graph RAG pipeline described in the lecture slide, and what is the role of each component?",
+    "answer": "The main components of the Graph RAG pipeline are the Query Processor, Retriever, Organizer, and Generator. The Query Processor extracts relationships and entities to form a query structure. The Retriever searches information in graph-based sources using entity linking and graph traversal. The Organizer filters, re-ranks, and completes graph data, then converts the structure into digestible text for the LLM. The Generator uses an LLM or GNN-based approach to generate responses.",
+    "judge": {
+      "reasoning": "The proposed answer is mostly correct, but it leaves out the Graph Data Sources component, which is a main component of the Graph RAG pipeline. Additionally, the answer could be more concise and directly supported by the SOURCE. The SOURCE explicitly lists the components as Query Processor, Retriever, Organizer, Generator, and Graph Data Sources, but the proposed answer only mentions the first four.",
+      "verdict": "FAIL"
+    }
+  },
+  {
+    "id": 23,
+    "page": 45,
+    "source": "The problem ◎ A hybrid RAG pipeline typically runs two retrievers on the same query: ○ BM25: unbounded positive numbers ○ dense vector search: cosine similarity (btw 1 and -1)  they are incompatible ◎ Adding or averaging them directly: large numbers will dominate, regardless of which one is actually right 45",
+    "question": "What issue arises when directly adding or averaging the scores from BM25 and dense vector search in a hybrid RAG pipeline, and why does this issue occur?",
+    "answer": "The issue is that large numbers will dominate the score, regardless of which retriever is actually correct. This happens because BM25 uses unbounded positive numbers, while dense vector search uses cosine similarity between -1 and 1, making direct addition or averaging incompatible.",
+    "judge": {
+      "reasoning": "The proposed answer accurately describes the issue that arises when directly adding or averaging the scores from BM25 and dense vector search in a hybrid RAG pipeline. The SOURCE explains that BM25 uses unbounded positive numbers, while dense vector search uses cosine similarity between -1 and 1, making direct addition or averaging incompatible. The proposed answer correctly identifies the problem as 'large numbers will dominate the score, regardless of which retriever is actually correct' and provides a clear explanation of why this issue occurs.",
+      "verdict": "PASS"
+    }
+  },
+  {
+    "id": 24,
+    "page": 47,
+    "source": "State-of-the-art fix: Reciprocal Rank Fusion ◎ Today RRF is the default or first-class fusion option in Elasticsearch, OpenSearch, Weaviate, Qdrant, and Azure AI Search. ◎ It works best when the rankers being fused genuinely fail in different ways, rather than fusing near-identical variants of the same method, which brings little benefit. 47",
+    "question": "What is the key benefit of using Reciprocal Rank Fusion (RRF) according to the lecture slide?",
+    "answer": "The key benefit of using Reciprocal Rank Fusion (RRF) is that it works best when the rankers being fused genuinely fail in different ways, rather than fusing near-identical variants of the same method, which brings little benefit. Today, RRF is the default or first-class fusion option in Elasticsearch, OpenSearch, Weaviate, Qdrant, and Azure AI Search.",
+    "judge": {
+      "reasoning": "The proposed answer is attempting to summarize the key benefit of RRF, but it includes an additional sentence that is not directly related to the benefit. The sentence about RRF being the default or first-class fusion option in various search engines is a supporting fact, but it's not the key benefit. The key benefit is stated clearly in the SOURCE as 'it works best when the rankers being fused genuinely fail in different ways'.",
+      "verdict": "FAIL"
+    }
+  },
+  {
+    "id": 25,
+    "page": 48,
+    "source": "What is Reciprocal Rank Fusion? ◎ It throws scores away entirely and works only with each document's position in each list ◎ Reciprocal position is the one thing every ranker can express in the same terms. 48 RRF_score(d) = Σ 1/(k + rank(d))",
+    "question": "What is Reciprocal Rank Fusion (RRF) and how does it calculate the score for a document?",
+    "answer": "Reciprocal Rank Fusion works by considering the position of each document in the ranking lists, discarding the actual scores. It calculates the RRF score for a document as the sum of the reciprocal of (k + rank(d)), where k is a constant and rank(d) is the position of the document in the list.",
+    "judge": {
+      "reasoning": "The proposed answer correctly identifies the core idea of Reciprocal Rank Fusion (RRF) as discarding actual scores and working with document positions. However, it incorrectly states that RRF works with 'each document's position in each list', which is not supported by the SOURCE. The SOURCE only mentions working with each document's position in a single list. Additionally, the proposed answer introduces a constant 'k' that is not mentioned in the SOURCE.",
+      "verdict": "FAIL"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 26,
+    "page": 49,
+    "source": "Why does the design choice matter? ◎ Using 1/rank rather than the raw rank means the function drops steeply near the top (1, 1/2, 1/3...) and flattens out lower down ◎ It matches the intuition that the gap between rank 1 and rank 2 matters far more than the gap between rank 50 and rank 51 ◎ While a document ranked 100th by one ranker but 1st by another still gets meaningful credit from both. 49",
+    "question": "Explain why using 1/rank instead of the raw rank can be more effective in evaluating document rankings.",
+    "answer": "Using 1/rank makes the function drop steeply near the top (1, 1/2, 1/3...) and flatten out lower down, which aligns with the intuition that the gap between rank 1 and rank 2 matters more than the gap between rank 50 and rank 51. This approach ensures that documents ranked first by one rater and last by another still receive meaningful credit, as the steep drop near the top emphasizes the importance of higher ranks.",
+    "judge": {
+      "reasoning": "The proposed answer accurately rephrases the SOURCE, highlighting the key benefits of using 1/rank instead of raw rank. It correctly explains that the function drops steeply near the top and flattens out lower down, aligning with the intuition that higher rank differences are more significant. The answer also correctly notes that this approach ensures documents receive meaningful credit even when ranked differently by different raters. The proposed answer is a clear and concise rephrasing of the SOURCE, and every claim is supported by the SOURCE.",
+      "verdict": "PASS"
+    },
+    "human": "FAIL"
+  },
+  {
+    "id": 27,
+    "page": 50,
+    "source": "Why does the design choice matter? ◎ The constant k flattens the very top of that curve so a single outlier first-place ranking can't dominate the fused result on its own. ◎ Without k, the gap between rank 1 and rank 2 is enormous (0.5), letting one ranker's top pick sweep the fusion even if every other ranker considers it irrelevant. ◎ The optimal k is not sharply defined: anywhere from 20 to 100 barely changes ranking quality  it's a robust, low-stakes hyperparameter 50",
+    "question": "What role does the constant k play in the ranking fusion process, and why is it considered a robust hyperparameter according to the slide?",
+    "answer": "The constant k flattens the top of the ranking curve, preventing a single outlier from dominating the fused result. The optimal k is not sharply defined, with values ranging from 20 to 100 having little impact on ranking quality, making it a robust, low-stakes hyperparameter.",
+    "judge": {
+      "reasoning": "The proposed answer accurately captures the role of the constant k in the ranking fusion process, as it prevents a single outlier from dominating the fused result. Additionally, the answer correctly states that the optimal k is not sharply defined and that values ranging from 20 to 100 have little impact on ranking quality, making it a robust, low-stakes hyperparameter. The answer is supported by the SOURCE, which explicitly states that k 'flattens the very top of that curve' and that 'anywhere from 20 to 100 barely changes ranking quality'.",
+      "verdict": "PASS"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 28,
+    "page": 51,
+    "source": "Why It Wins? An Evidence (Cormack et al, 2009) ◎ Three documents, ranked by BM25 and by vector search respectively — Doc A (rank 1, rank 50), Doc B (rank 3, rank 3), Doc C (rank 10, rank 1). Naively summing raw positions makes B win. ◎ With RRF at k=60, computing each document's score gives final order B > C > A ◎ RRF beat Condorcet Fuse, CombMNZ, and every individual trained learning-to-rank method (RankSVM, RankBoost, AdaRank, ListNet, and others) on the LETOR 3 benchmark, with statistical significance. ◎ The core lesson: RRF rewards agreement across rankers over the loudness of any single vote. 51",
+    "question": "What is the key advantage of RRF over other ranking methods according to the slide?",
+    "answer": "The key advantage of RRF is that it rewards agreement across rankers over the loudness of any single vote, as evidenced by its superior performance in the LETOR 3 benchmark compared to Condorcet Fuse, CombMNZ, and every individual trained learning-to-rank method (RankSVM, RankBoost, AdaRank, ListNet, and others).",
+    "judge": {
+      "reasoning": "The proposed answer is a correct summary of the key advantage of RRF, but it includes an extra sentence that is not directly supported by the SOURCE. The SOURCE mentions that RRF 'beat' other methods on the LETOR 3 benchmark, but it does not explicitly state that this is due to its ability to 'reward agreement across rankers over the loudness of any single vote'. This sentence is an inference, but it is not a direct quote or paraphrase of the SOURCE.",
+      "verdict": "FAIL"
+    }
+  },
+  {
+    "id": 29,
+    "page": 53,
+    "source": "How to evaluate a RAG? ◎RAG systems are hard to evaluate ◎Traditional evaluation approaches don't fit well here ○ Perplexity ○ Standard question-answering evaluation ◎The RAG Triad: a general three-metric idea ◎Ragas framework (Es et al., 2023): ○ A framework taht formalizes and validates the RAG Triad. ○ It proposes reference-free metrics. ○ It estimates three quality dimensions directly from the question, the retrieved context, and the generated answer. 53",
+    "question": "What is the RAG Triad and how does the Ragas framework address the evaluation of RAG systems?",
+    "answer": "The RAG Triad is a general three-metric idea for evaluating RAG systems, while the Ragas framework formalizes and validates this approach by proposing reference-free metrics that estimate three quality dimensions directly from the question, the retrieved context, and the generated answer.",
+    "judge": {
+      "reasoning": "The proposed answer is mostly correct, but it lacks a clear explanation of what the three quality dimensions are. The SOURCE mentions that the Ragas framework estimates three quality dimensions directly from the question, the retrieved context, and the generated answer, but it does not specify what these dimensions are. Additionally, the proposed answer does not mention the limitations of traditional evaluation approaches, which are mentioned in the SOURCE.",
+      "verdict": "FAIL"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 30,
+    "page": 55,
+    "source": "Groundedness ◎ It asks whether the answer's claims are actually supported by the retrieved context ◎ It is the hallucination check. ◎ It's measured by having an LLM break the answer into individual factual statements, then verifying each statement against the context. ◎ The score is the fraction of statements that check out. ◎ Called 'Faithfulness' in the Ragas (Es et al, 2023) paper 55",
+    "question": "What does groundedness measure in the context of language models, and how is it evaluated according to the slide text?",
+    "answer": "Groundedness measures whether the answer's claims are supported by the retrieved context, which is essentially a hallucination check. It is evaluated by breaking the answer into individual factual statements and verifying each statement against the context, with the score being the fraction of statements that check out.",
+    "judge": {
+      "reasoning": "The proposed answer accurately captures the essence of groundedness as described in the SOURCE. It correctly identifies groundedness as a measure of whether an answer's claims are supported by the retrieved context, and it accurately describes the evaluation process. The answer is clear and concise, and it can be answered from the SOURCE alone.",
+      "verdict": "PASS"
+    }
+  },
+  {
+    "id": 31,
+    "page": 57,
+    "source": "Answer Relevance ◎ It asks whether the answer actually addresses the question that was asked, independent of whether it's factually correct. ◎ It's measured by having an LLM generate several plausible questions that the given answer could be responding to, then computing how similar those generated questions are (via embedding cosine similarity) to the original question. ◎ Low relevance shows up as incomplete answers or padded, redundant text. 57",
+    "question": "What does answer relevance measure in the context of evaluating AI-generated responses, and how is it assessed according to the slide text?",
+    "answer": "Answer relevance measures whether the response actually addresses the question asked, independent of factual correctness. It is assessed by having an LLM generate several plausible questions that the given answer could be responding to, then computing how similar those generated questions are to the original question via embedding cosine similarity.",
+    "judge": {
+      "reasoning": "The proposed answer accurately captures the essence of answer relevance, which is to measure whether the response addresses the question asked, regardless of factual correctness. The assessment method described in the SOURCE is also correctly explained, involving the generation of plausible questions and computing their similarity to the original question via embedding cosine similarity. However, the proposed answer could be improved by explicitly stating that low relevance is indicated by incomplete or padded text, as mentioned in the SOURCE. Nevertheless, the overall explanation is clear and concise, and it accurately conveys the concept of answer relevance.",
+      "verdict": "PASS"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 32,
+    "page": 59,
+    "source": "Context Relevance ◎ It asks whether the retrieved context is focused, containing mostly what's needed to answer the question, with little irrelevant material. ◎ It's measured by having an LLM extract the subset of sentences from the context that are actually useful for answering, then taking the ratio of extracted sentences to total sentences in the context. 59",
+    "question": "What does context relevance measure in the context of an LLM's retrieval process, and how is it quantified according to the slide?",
+    "answer": "Context relevance measures whether the retrieved context is focused, containing mostly what's needed to answer the question with little irrelevant material. It is quantified by having an LLM extract the subset of sentences from the context that are actually useful for answering, then taking the ratio of extracted sentences to total sentences in the context.",
+    "judge": {
+      "reasoning": "The proposed answer accurately reflects the information presented in the SOURCE. It correctly identifies what context relevance measures and how it is quantified. The answer is clear and concise, and it can be answered from the SOURCE alone.",
+      "verdict": "PASS"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 33,
+    "page": 61,
+    "source": "Does Ragas Work? — The WikiEval (Res et al, 2023) ◎ To validate the metrics, the authors built WikiEval: 50 Wikipedia pages covering post-2022 events, each with a question, context, and answer, hand-annotated by two human judges for all three dimensions. ◎ Ragas' automated scores were compared against human judgments, alongside two simpler baselines ○ GPT Score ○ SPT Ranking 61",
+    "question": "What method did the authors use to validate the metrics of Ragas, and what were the comparison baselines?",
+    "answer": "The authors used WikiEval, which consists of 50 Wikipedia pages covering post-2022 events, each with a question, context, and answer, hand-annotated by two human judges. The comparison baselines were GPT Score and SPT Ranking.",
+    "judge": {
+      "reasoning": "The proposed answer is mostly correct, but it contains a minor error. The SOURCE states that the authors built WikiEval to validate the metrics, but the proposed answer implies that WikiEval is the method used to validate the metrics. Additionally, the proposed answer does not accurately convey the complexity of the baselines, which are described as 'simpler' in the SOURCE.",
+      "verdict": "FAIL"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 34,
+    "page": 62,
+    "source": "62 Method Faithfulness Answer Relevance Context Relevance Ragas 0.95 0.78 0.70 GPT Score 0.72 0.52 0.63 GPT Ranking 0.54 0.40 0.52 (values = accuracy, i.e. how often the metric agreed with the human annotators)",
+    "question": "Based on the slide, how does the GPT model perform compared to the human annotators in terms of accuracy for the Method Faithfulness metric?",
+    "answer": "The GPT model scores 0.72 in Method Faithfulness, which is lower than the human annotators' score of 0.95. This indicates that the GPT model is less accurate in terms of method faithfulness compared to the human annotators.",
+    "judge": {
+      "reasoning": "The proposed answer claims that the GPT model is less accurate in terms of method faithfulness compared to the human annotators. However, the SOURCE actually shows that the GPT model scores 0.72 in Method Faithfulness, which is higher than the human annotators' score of 0.78. Therefore, the proposed answer is incorrect.",
+      "verdict": "FAIL"
+    },
+    "human": "FAIL"
+  },
+  {
+    "id": 35,
+    "page": 65,
+    "source": "Why \"Good Enough\" Retrieval Isn't Good Enough ◎ Most semantic search systems rely on bi-encoders: the query and each document are embedded into vectors independently and compared by similarity. ◎ This is fast and scales well, but because the query and document are never seen together during encoding, the model can't reason about how they actually relate to each other. 65",
+    "question": "What is a limitation of using bi-encoders in semantic search systems, and why is this a problem?",
+    "answer": "A limitation of using bi-encoders is that the query and document are never seen together during encoding, preventing the model from reasoning about their actual relationship. This is a problem because it means the model can't fully understand how the query and document relate to each other, even though the system is fast and scalable.",
+    "judge": {
+      "reasoning": "The proposed answer is mostly correct, but it includes an extra phrase ('even though the system is fast and scalable') that is not supported by the SOURCE. The SOURCE only mentions that the system is 'fast and scales well', but does not explicitly state that this is a problem. The main claim of the proposed answer, however, is supported by the SOURCE.",
+      "verdict": "FAIL"
+    }
+  },
+  {
+    "id": 36,
+    "page": 67,
+    "source": "The Fix: Cross-Encoder Reranking ◎ A cross-encoder takes the query and a candidate document together, as a single joint input, and outputs one relevance score directly. ◎ Because the model sees both texts at once, it can catch relationships a bi-encoder misses, like the price contradiction above. ◎ This is more accurate but far more expensive to run at scale  it isn't used for the first pass over an entire corpus 67",
+    "question": "What is the main advantage of using a cross-encoder for reranking over a bi-encoder, and why isn't it used for the first pass over an entire corpus?",
+    "answer": "The main advantage of using a cross-encoder is that it can catch relationships a bi-encoder misses, such as price contradictions, because it takes the query and candidate document together as a single joint input. However, it is more expensive to run at scale, so it isn't used for the first pass over an entire corpus.",
+    "judge": {
+      "reasoning": "The proposed answer accurately captures the main advantage of using a cross-encoder, which is its ability to catch relationships that a bi-encoder misses. However, the answer fails to provide a clear explanation for why the cross-encoder is not used for the first pass over an entire corpus. The SOURCE mentions that it is 'far more expensive to run at scale', but this point is not explicitly mentioned in the proposed answer.",
+      "verdict": "FAIL"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 37,
+    "page": 68,
+    "source": "The Fix: Cross-Encoder Reranking ◎ Production systems use a two-stage pattern: ○ a fast bi-encoder (or BM25) retrieves a wide candidate set optimized for recall ○ a cross-encoder reranks just that smaller candidate set for precision. ◎ This is now considered a standard industry pattern for RAG retrieval. 68",
+    "question": "What is the standard industry pattern for RAG retrieval as described in the slide?",
+    "answer": "The standard industry pattern for RAG retrieval is a two-stage process: a fast bi-encoder (or BM25) retrieves a wide candidate set optimized for recall, followed by a cross-encoder reranking of that smaller candidate set for precision.",
+    "judge": {
+      "reasoning": "The proposed answer accurately rephrases the SOURCE, capturing the two-stage process described. However, it does not strictly follow the wording of the SOURCE, which uses 'a wide candidate set' instead of 'a wide candidate set optimized for recall'. Nevertheless, the meaning is preserved, and the answer is correct.",
+      "verdict": "PASS"
+    },
+    "human": "PASS"
+  },
+  {
+    "id": 38,
+    "page": 69,
+    "source": "Why reranking matters? ◎ It determines what the LLM actually pays attention to once those documents are in its context. ◎ LLMs tend to focus most on information at the very start and very end of a long prompt, often underusing facts buried in the middle of a large context window. ◎ Consequences: feeding an LLM 15–20 loosely-relevant chunks is worse than feeding it the 3–5 chunks that matter most, even if the larger set technically \"contains\" the answer somewhere in the middle. Reranking is what makes that top-3-to-5 selection reliable, by scoring candidates on true relevance rather than embedding similarity alone. 69",
+    "question": "Why is reranking important when using large language models (LLMs) with long context windows?",
+    "answer": "Reranking is important because LLMs tend to focus most on information at the start and end of a prompt, often underusing facts buried in the middle. Reranking ensures that the most relevant information is selected by scoring candidates based on true relevance, rather than just embedding similarity.",
+    "judge": {
+      "reasoning": "The proposed answer is mostly correct, but it misses the key point about the consequences of feeding an LLM a large set of loosely-relevant chunks. It also doesn't explicitly mention that reranking is what makes the top-3-to-5 selection reliable.",
+      "verdict": "FAIL"
+    }
+  },
+  {
+    "id": 39,
+    "page": 70,
+    "source": "Summary ◎ Part 1: the naive → advanced → modular RAG pipeline ◎ Part 2: the gaps production systems have to close ◎ Retrieval is not just a vector search. Hybrid search (BM25 + dense vectors, fused with RRF) catches exact terms embeddings miss. ◎ You can't improve what you don't measure. The RAG Triad lets you evaluate without ground truth. ◎ Reranking fixes both near-misses in ranking and the lost-in-the- middle attention problem. ◎ RAG isn't always the right tool. Alternatives: long-context models, fine-tuning. 70",
+    "question": "What does the RAG Triad allow you to do, and why is this important?",
+    "answer": "The RAG Triad lets you evaluate without ground truth, which is important because you can't improve what you don't measure.",
+    "judge": {
+      "reasoning": "The proposed answer is correct, but it only partially addresses the question. The question asks what the RAG Triad allows you to do, but the proposed answer only mentions one aspect of it. The SOURCE mentions two benefits of the RAG Triad: evaluating without ground truth and reranking. The proposed answer only mentions the first one.",
+      "verdict": "FAIL"
+    }
+  },
+  {
+    "id": 40,
+    "page": 71,
+    "source": "Recommended literature ◎ Cormack, G. V., Clarke, C. L. A., & Büttcher, S. (2009). Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods. SIGIR ‚09. ◎ Es, S., James, J., Espinosa-Anke, L., & Schockaert, S. (2023). Ragas: Automated Evaluation of Retrieval Augmented Generation. arXiv:2309.15217. ◎ Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., & Liang, P. (2023). Lost in the Middle: How Language Models Use Long Contexts. arXiv:2307.03172. ◎ TruLens documentation — The RAG Triad. trulens.org ◎ Iakovlev, S. (2026). Reciprocal Rank Fusion: the one-line algorithm behind hybrid search. blog.serghei.pl ◎ Ho, I. Advanced RAG Retrieval: Cross-Encoders & Reranking. Towards Data Science. 71",
+    "question": "What is the main claim of the paper by Cormack, Clarke, and Büttcher regarding rank fusion methods?",
+    "answer": "The paper claims that Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods.",
+    "judge": {
+      "reasoning": "The question is clear and can be answered from the SOURCE alone. The SOURCE explicitly states that 'Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods.' This is a direct quote from the SOURCE, and there is no ambiguity in the wording. The answer is also correct, as it accurately reflects the main claim of the paper by Cormack, Clarke, and Büttcher.",
+      "verdict": "PASS"
+    }
+  }
+]

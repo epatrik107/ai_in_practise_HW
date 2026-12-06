@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Question Bank</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #78716c; --line: #e7e5e4; --card: #fff; --pass: #15803d; --fail: #b91c1c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c; --card: #292524; --pass: #4ade80; --fail: #f87171; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .muted { color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 24px 0; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .stat b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+  table.cm { border-collapse: collapse; margin: 8px 0 24px; }
+  .cm td, .cm th { border: 1px solid var(--line); padding: 6px 8px; text-align: center; font-variant-numeric: tabular-nums; }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+  .q h3 { font-size: 1rem; margin: 0 0 6px; }
+  .tag { font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; margin-right: 6px; }
+  .PASS { color: var(--pass); } .FAIL { color: var(--fail); }
+  details { margin-top: 6px; color: var(--muted); font-size: .9rem; }
+  summary { cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>LLM-generated question bank: Retrieval Augmented Generation</h1>
+  <p class="muted">40 exam questions generated from the AI in Practice RAG lecture slides, each checked by an LLM-as-judge against its source slide. 20 also rated by hand.</p>
+  <div id="report"></div>
+  <div id="questions"></div>
+</main>
+<script>
+const pct = x => (100 * x).toFixed(0) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const tag = (who, v) => v ? `<span class="tag ${v}">${who}: ${v}</span>` : "";
+
+fetch("data/report.json").then(r => r.ok ? r.json() : null).catch(() => null).then(r => {
+  if (!r) return document.getElementById("report").innerHTML = "<p class='muted'>Human rating not done yet.</p>";
+  const c = r.confusion;
+  document.getElementById("report").innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${pct(r.agreement)}</b>judge–human agreement (n=${r.n_rated})</div>
+      <div class="stat"><b>${Number.isFinite(r.cohen_kappa) ? r.cohen_kappa.toFixed(2) : "n/a"}</b>Cohen's kappa</div>
+      <div class="stat"><b>${pct(r.judge_pass_rate)}</b>judge PASS rate (all ${r.n_questions})</div>
+      <div class="stat"><b>${pct(r.human_pass_rate)}</b>human PASS rate</div>
+    </div>
+    <p class="muted">Generator <code>${esc(r.generator)}</code>, judge <code>${esc(r.judge)}</code> (local Ollama, temperature 0).</p>
+    <table class="cm"><tr><th></th><th>human PASS</th><th>human FAIL</th></tr>
+      <tr><th>judge PASS</th><td>${c.PASS.PASS}</td><td>${c.PASS.FAIL}</td></tr>
+      <tr><th>judge FAIL</th><td>${c.FAIL.PASS}</td><td>${c.FAIL.FAIL}</td></tr></table>`;
+});
+
+fetch("data/questions.json").then(r => r.json()).then(qs => {
+  document.getElementById("questions").innerHTML = qs.map(q => `
+    <div class="q">
+      <h3>Q${q.id}. ${esc(q.question)}</h3>
+      <div>${esc(q.answer)}</div>
+      <div style="margin-top:8px">${tag("judge", q.judge?.verdict)}${tag("human", q.human)}<span class="muted">slide ${q.page}</span></div>
+      ${q.judge ? `<details><summary>Judge reasoning</summary>${esc(q.judge.reasoning)}</details>` : ""}
+      <details><summary>Source slide</summary>${esc(q.source)}</details>
+    </div>`).join("");
+});
+</script>
+</body>
+</html>
