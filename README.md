@@ -2,44 +2,44 @@
 
 AI in Practice, BME MSc 2026, homework **#16** (assignment text: [ASSIGNMENT.md](ASSIGNMENT.md)).
 
-**519 exam questions** are generated from **all 7 lecture slide decks** of the course (369 pages; 281 content slides, about 25,700 words of slide text).
-An LLM-as-judge checks each answer against its source slide. I rated all 519 questions by hand. The judge agreed with me on 278 (53.6%).
+The bank contains **150 exam questions from 150 different slides across all seven lectures**. Each question has a generated answer, a verdict from an LLM judge and my own rating. The judge and I agreed on **81 of 150 questions (54%)**.
 
-On the [live page](https://epatrik107.github.io/ai_in_practise_HW/), you can filter by lecture, question type, judge verdict and human rating. Each question shows the source slide and the judge's reasoning. Every human FAIL includes an explanation.
+On the [live page](https://epatrik107.github.io/ai_in_practise_HW/), you can filter by lecture, question type, judge verdict and human rating. Expand a question’s details to check the source slide, the judge’s reasoning and my explanation for any human FAIL.
 
 ## Revision after feedback
 
-The feedback on the first version called for more questions and broader coverage of the course.
+I kept the original 40 RAG questions and added 110 questions from the other six lectures.
 
-| | first version | this version |
-|---|---|---|
-| Source material | 1 lecture (RAG), 40 slides | 7 lectures, 281 content slides |
-| Words of slide text | 2,291 | 25,710 (11×) |
-| Questions | 40, one per slide, one type | 519 (13×), 1–4 per slide, three types |
-| Judge validated on | 20 hand-rated questions | 519 hand-rated questions across all lectures |
+| | First submission | Revised submission |
+|---|---:|---:|
+| Lectures | 1 | 7 |
+| Distinct source slides | 40 | 150 |
+| Words of slide text | 2,291 | 12,528 |
+| Questions | 40 | 150 |
+| Questions with human ratings | 20 | 150 |
 
-The original 40 RAG questions and judge verdicts are unchanged. The generator saw the existing question on each RAG slide so it could ask about a different point. The current report uses my latest ratings for the full bank, including the original questions.
+## Data and selection
 
-## Data
+| Lecture | Main topics | Questions |
+|---|---|---:|
+| `01_intro` | Dual processing, cognitive biases, working memory | 5 |
+| `02_intro_to LLMs_Prompt_E` | LLM architecture and training, tokenization, attention, prompting | 21 |
+| `04_RAG` | Retrieval augmented generation, hybrid search, RAG triad, reranking | 40 |
+| `agentic` | Workflows, tools, MCP, memory, safety | 21 |
+| `agentic_cont` | Agent loops, harnesses, MCP/A2A, security, evaluation, training | 21 |
+| `demo_NLP_Pipeline_Report_2` | Sentiment analysis, annotation and evaluation on the Enron corpus | 21 |
+| `object detection` | IoU, precision and recall, mAP, two-stage detectors, YOLO | 21 |
+| **Total** | | **150** |
 
-| Lecture (file in `slides/`) | Topic | content slides | questions |
-|---|---|---|---|
-| `01_intro` | Human cognition when working with AI: dual processing, cognitive biases, working memory | 5 | 5 |
-| `02_intro_to LLMs_Prompt_E` | LLM architecture and training, tokenization, attention, prompt engineering | 24 | 25 |
-| `04_RAG` | Retrieval Augmented Generation: naive/advanced RAG, hybrid search, RAG triad, reranking | 46 | 50 |
-| `agentic` | Agentic systems: workflows vs. agents, tools, MCP, memory, patterns, safety | 56 | 93 |
-| `agentic_cont` | Agents continued: the loop on the wire, harness, MCP/A2A, security, evaluation, training | 54 | 134 |
-| `demo_NLP_Pipeline_Report_2` | Corporate NLP pipeline demo on the Enron corpus: sentiment, annotation, evaluation | 44 | 151 |
-| `object detection` | Object detection: IoU, precision/recall, mAP, two-stage detectors, YOLO | 52 | 61 |
-| **total** | | **281** | **519** |
+The original RAG questions (Q1–Q40) cover the 40 slides with the most text. For the other lectures, I excluded slides with fewer than 20 words, copyright notices and reference lists. The introduction had five eligible slides, so I included them all. For each remaining lecture, I selected 21 slides at evenly spaced positions through the deck.
 
-Slides with fewer than 20 words (titles, section dividers, image-only slides) and boilerplate slides (copyright notice, reference lists) are skipped.
+Each slide contributes one question. When a slide had several candidates, I chose the question type used least often so far in that lecture, breaking ties by the original order. Selection used neither the judge’s verdict nor my rating. The `original_id` field links each question to its original rating.
 
 ## How it works
 
 | Step | What happens | Model |
 |---|---|---|
-| `generate` | Slide text is extracted with `pypdf`. Each content slide gets one question per 40 words of text, at most 4, generated in one call so that they cover different points. The prompt asks for a mix of three types: **recall** (fact or definition), **understanding** (why/how), **application** (apply the idea to a short scenario). Each comes with a reference answer. | `qwen2.5:7b` |
+| `generate` | Extract slide text with `pypdf`. Generate a short-answer question and a reference answer for each selected slide that has no question yet. The three types are **recall** (fact or definition), **understanding** (why or how) and **application** (apply a concept to a scenario). | `qwen2.5:7b` |
 | `judge` | For each question the judge sees the source slide, the question and the answer. It returns a short reasoning, then `PASS` or `FAIL`. | `llama3.1:8b` |
 | `rate` | I record a PASS or FAIL for each question and explain each FAIL. The interactive command hides the judge's verdict and skips questions that already have a human rating. | human |
 | `report` | Compare the judge with my ratings using a confusion matrix, raw agreement and Cohen's kappa. Calculate PASS rates by lecture and question type. | — |
@@ -56,7 +56,7 @@ Slides with fewer than 20 words (titles, section dividers, image-only slides) an
 - **Temperature 0 and a fixed seed**, so reruns give the same output. Every step is resumable and only does the missing work.
 - **Human ratings.** In [data/questions.json](data/questions.json), `human` stores my verdict and `human_reason` stores my explanation for a FAIL. The automatic verdict and reasoning stay under `judge`.
 - **Cohen's kappa** adjusts raw agreement for the agreement expected by chance given each reviewer's PASS and FAIL rates. The formula is κ = (pₒ − pₑ) / (1 − pₑ), where pₒ is observed agreement and pₑ is expected agreement.
-- **Bootstrap interval.** The report resamples question pairs with replacement 2,000 times and takes the 2.5th and 97.5th percentiles of κ. Questions from the same slide can share errors, so this interval may understate uncertainty.
+- **Bootstrap interval.** The report resamples question pairs with replacement 2,000 times and takes the 2.5th and 97.5th percentiles of κ. The interval describes variation across questions in this bank. Questions within a lecture may still be correlated.
 
 ## Usage
 
@@ -68,7 +68,7 @@ python3 -m doctest qbank.py  # checks the kappa calculation
 python3 -m http.server
 ```
 
-To generate additional questions, install [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com) and put the course PDFs in `slides/`. The lecture PDFs are excluded from this repository. Each step skips completed items.
+To generate missing questions for the selected slides, install [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com) and put the course PDFs in `slides/`. The lecture PDFs are excluded from this repository. Each step skips completed items.
 
 ```bash
 ollama pull qwen2.5:7b && ollama pull llama3.1:8b
@@ -80,38 +80,38 @@ uv run qbank.py report
 
 ## Results
 
-The judge passed **223 of 519** questions (43.0%). I passed **416 of 519** (80.2%). We agreed on **278 of 519** (53.6%), with **Cohen's κ = 0.14** (95% bootstrap interval 0.08–0.21). The [report](data/report.json) contains the full results.
+The judge passed **64 of 150** questions (42.7%). I passed **121 of 150** (80.7%). We agreed on **81 of 150** (54%), with **Cohen’s κ = 0.16** (95% bootstrap interval 0.05–0.26). See the [full report](data/report.json).
 
 | | Human PASS | Human FAIL | Total |
 |---|---:|---:|---:|
-| Judge PASS | 199 | 24 | 223 |
-| Judge FAIL | 217 | 79 | 296 |
-| **Total** | **416** | **103** | **519** |
+| Judge PASS | 58 | 6 | 64 |
+| Judge FAIL | 63 | 23 | 86 |
+| **Total** | **121** | **29** | **150** |
 
-**Most disagreements were questions the judge rejected.** It rejected 217 of the 416 questions I accepted (52.2%). Of the 223 questions it passed, I accepted 199 (89.2%). Using the judge as a filter would improve the share of acceptable questions from 80.2% to 89.2% while losing more than half of the questions I would keep.
+The judge caught **23 of the 29 questions I rejected** (79.3%). Of the 64 questions it passed, I accepted 58 (90.6%). However, filtering out every judge FAIL would also discard **63 of the 121 questions I accepted** (52.1%). I would review flagged questions by hand before removing them.
 
-**The judge caught 79 of my 103 FAILs** (76.7%). My notes give examples of what went wrong. Q34 attributes a Ragas score to human annotators. Q65 lists four frame-sets where the slide lists five. Q80 gives three components of the RAG Triad that the slide does not specify.
+My notes illustrate three common errors. Q34 mistakes a Ragas score for a human score. Q62 lists four frame-sets where the slide lists five. Q125 interprets the slide number as a count of emails.
 
 ### Results by lecture and question type
 
 | Lecture | Questions | Judge PASS | Human PASS |
 |---|---:|---:|---:|
 | `01_intro` | 5 | 40% | 60% |
-| `02_intro_to LLMs_Prompt_E` | 25 | 32% | 88% |
-| `04_RAG` | 50 | 38% | 90% |
-| `agentic` | 93 | 44% | 81% |
-| `agentic_cont` | 134 | 45% | 75% |
-| `demo_NLP_Pipeline_Report_2` | 151 | 40% | 81% |
-| `object detection` | 61 | 52% | 79% |
+| `02_intro_to LLMs_Prompt_E` | 21 | 38% | 86% |
+| `04_RAG` | 40 | 45% | 95% |
+| `agentic` | 21 | 38% | 81% |
+| `agentic_cont` | 21 | 48% | 67% |
+| `demo_NLP_Pipeline_Report_2` | 21 | 33% | 71% |
+| `object detection` | 21 | 52% | 76% |
 
 | Question type | Questions | Judge PASS | Human PASS |
 |---|---:|---:|---:|
-| Recall | 265 | 50% | 82% |
-| Understanding | 93 | 44% | 77% |
-| Application | 121 | 26% | 73% |
+| Recall | 63 | 51% | 79% |
+| Understanding | 23 | 43% | 65% |
+| Application | 24 | 17% | 75% |
 | Untyped (original RAG questions) | 40 | 45% | 95% |
 
-Among the three generated question types, application questions had the largest gap. The judge accepted 31 of 121, while I accepted 88. The original 40 RAG questions had no type labels, so the report lists them separately.
+Application questions had the largest gap. The judge accepted 4 of 24, while I accepted 18. The original 40 RAG questions had no type labels, so the report lists them separately.
 
 ## Experiences and lessons learned
 
@@ -127,6 +127,6 @@ Among the three generated question types, application questions had the largest 
   - Read the judge's reasoning, not only its verdict. That is how the over-strictness and the hallucinated numbers were found.
   - A different model as judge is cheap to set up locally and avoids self-preference bias, but a small (8B) judge is noisy.
   - Raw agreement can look good just because one class dominates; Cohen's kappa corrects for chance agreement.
-  - Reviewing all 519 questions made it possible to measure the cost of filtering by judge verdict. The 217 rejected questions I would keep are the main reason to review flagged items manually.
+  - Reporting both kinds of disagreement matters. The judge missed six questions I rejected and flagged 63 that I accepted.
   - More source material brings new failure modes: boilerplate slides, slides that only pose a question, table-of-contents slides and jumbled diagram text. Looking at the first few dozen generated questions found the boilerplate problem before the full run.
-  - Scenario ("application") questions are the most useful for an exam and the hardest to check automatically: the small judge rejects three quarters of them.
+  - The judge rejected 20 of the 24 application questions. These are worth inspecting separately when refining the rubric.

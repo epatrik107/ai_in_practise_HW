@@ -23,7 +23,9 @@ REPORT = Path("data/report.json")
 OLLAMA = "http://localhost:11434/api/chat"
 GENERATOR = "qwen2.5:7b"
 JUDGE = "llama3.1:8b"  # a different model than the generator, to avoid self-preference bias
-MIN_WORDS, WORDS_PER_Q, MAX_PER_SLIDE = 20, 40, 4  # slides under 20 words (titles, dividers) are skipped
+MIN_WORDS = 20
+RAG_DECK = "04_RAG"
+RAG_COUNT, OTHER_COUNT = 40, 21
 SKIP = ("Copyright Notice", "References", "Recommended literature")  # boilerplate and reading lists, not lecture content
 TYPES = ["recall", "understanding", "application"]
 
@@ -32,10 +34,10 @@ Here is the text of one lecture slide from the lecture "{deck}":
 <<<
 {source}
 >>>
-Write {n} short-answer exam question(s) that test understanding of this slide, each with its correct answer in 1-3 sentences.
-Each question must be about a different point of the slide. Where the slide allows it, mix these question types:
+Write one short-answer exam question about this slide with its correct answer in 1-3 sentences.
+Choose one of these question types:
 "recall" (a fact or definition), "understanding" (why or how something works), "application" (apply an idea from the slide to a short scenario).
-{existing}Every answer must be fully supported by the slide text. Do not ask about slide numbers, titles or authors.
+Every answer must be fully supported by the slide text. Do not ask about slide numbers, titles or authors.
 Return JSON with key "questions": a list of objects with keys "type", "question" and "answer"."""
 
 CRITERIA = """Verdict PASS only if both hold:
@@ -77,32 +79,42 @@ def save(qs):
     QUESTIONS.write_text(json.dumps(qs, indent=2, ensure_ascii=False))
 
 
+def select_slides(deck, pages):
+    """Keep the original RAG slides and spread the rest across each lecture.
+
+    >>> [s["page"] for s in select_slides("example", [{"page": n} for n in range(1, 64)])][:3]
+    [2, 5, 8]
+    """
+    pages = sorted(pages, key=lambda s: s["page"])
+    if deck == RAG_DECK:
+        longest = sorted(pages, key=lambda s: -len(s["source"].split()))[:RAG_COUNT]
+        return sorted(longest, key=lambda s: s["page"])
+    n = min(OTHER_COUNT, len(pages))
+    return [pages[(2 * i + 1) * len(pages) // (2 * n)] for i in range(n)]
+
+
 def slides():
-    """Every slide with enough text, and how many questions it should get (1 per 40 words, at most 4)."""
     from pypdf import PdfReader
     for pdf in sorted(SLIDES.glob("*.pdf")):
+        pages = []
         for page, p in enumerate(PdfReader(pdf).pages, 1):
             source = " ".join((p.extract_text() or "").split())
-            words = len(source.split())
-            if words >= MIN_WORDS and not source.startswith(SKIP):
-                yield {"deck": pdf.stem, "page": page, "source": source}, min(MAX_PER_SLIDE, max(1, words // WORDS_PER_Q))
+            if pdf.stem == RAG_DECK or (len(source.split()) >= MIN_WORDS and not source.startswith(SKIP)):
+                pages.append({"deck": pdf.stem, "page": page, "source": source})
+        yield from select_slides(pdf.stem, pages)
 
 
 def generate():
     qs = load()
+    have = {(q["deck"], q["page"]) for q in qs}
     item = schema(type={"type": "string", "enum": TYPES}, question={"type": "string"}, answer={"type": "string"})
-    for s, k in slides():
-        have = [q["question"] for q in qs if (q["deck"], q["page"]) == (s["deck"], s["page"])]
-        if (n := k - len(have)) <= 0:
+    fmt = schema(questions={"type": "array", "items": item, "minItems": 1, "maxItems": 1})
+    for s in slides():
+        if (s["deck"], s["page"]) in have:
             continue
-        # questions already in the bank for this slide are shown, so new ones cover other points
-        existing = "".join(f"- {h}\n" for h in have)
-        existing = f"These questions are already in the bank for this slide, do not repeat them:\n{existing}" if have else ""
-        fmt = schema(questions={"type": "array", "items": item, "minItems": n, "maxItems": n})
-        out = ask(GENERATOR, GEN_PROMPT.format(n=n, existing=existing, **s), fmt)["questions"][:n]
-        for o in out:
-            qs.append({"id": len(qs) + 1, **s, "type": o["type"], "question": o["question"], "answer": o["answer"]})
-            print(f"[{len(qs)}] {s['deck']} p{s['page']} {o['type']}: {o['question']}", flush=True)
+        out = ask(GENERATOR, GEN_PROMPT.format(**s), fmt)["questions"][0]
+        qs.append({"id": len(qs) + 1, **s, "type": out["type"], "question": out["question"], "answer": out["answer"]})
+        print(f"[{len(qs)}] {s['deck']} p{s['page']} {out['type']}: {out['question']}", flush=True)
         save(qs)
 
 
