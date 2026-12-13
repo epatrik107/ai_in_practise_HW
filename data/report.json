@@ -1,20 +1,101 @@
 {
   "generator": "qwen2.5:7b",
   "judge": "llama3.1:8b",
-  "n_questions": 40,
-  "judge_pass_rate": 0.45,
-  "n_rated": 20,
-  "human_pass_rate": 0.9,
-  "agreement": 0.4,
-  "cohen_kappa": -0.034482758620689585,
-  "confusion": {
-    "PASS": {
-      "PASS": 7,
-      "FAIL": 1
+  "rater": "human",
+  "n_decks": 7,
+  "n_slides": 281,
+  "n_words": 25710,
+  "n_questions": 519,
+  "judge_pass_rate": 0.4296724470134875,
+  "n_human": 519,
+  "human_pass_rate": 0.8015414258188824,
+  "by_deck": {
+    "01_intro": {
+      "n": 5,
+      "judge_pass_rate": 0.4,
+      "n_human": 5,
+      "human_pass_rate": 0.6
     },
-    "FAIL": {
-      "PASS": 11,
-      "FAIL": 1
+    "02_intro_to LLMs_Prompt_E": {
+      "n": 25,
+      "judge_pass_rate": 0.32,
+      "n_human": 25,
+      "human_pass_rate": 0.88
+    },
+    "04_RAG": {
+      "n": 50,
+      "judge_pass_rate": 0.38,
+      "n_human": 50,
+      "human_pass_rate": 0.9
+    },
+    "agentic": {
+      "n": 93,
+      "judge_pass_rate": 0.44086021505376344,
+      "n_human": 93,
+      "human_pass_rate": 0.8064516129032258
+    },
+    "agentic_cont": {
+      "n": 134,
+      "judge_pass_rate": 0.44776119402985076,
+      "n_human": 134,
+      "human_pass_rate": 0.746268656716418
+    },
+    "demo_NLP_Pipeline_Report_2": {
+      "n": 151,
+      "judge_pass_rate": 0.40397350993377484,
+      "n_human": 151,
+      "human_pass_rate": 0.8145695364238411
+    },
+    "object detection": {
+      "n": 61,
+      "judge_pass_rate": 0.5245901639344263,
+      "n_human": 61,
+      "human_pass_rate": 0.7868852459016393
+    }
+  },
+  "by_type": {
+    "application": {
+      "n": 121,
+      "judge_pass_rate": 0.256198347107438,
+      "n_human": 121,
+      "human_pass_rate": 0.7272727272727273
+    },
+    "recall": {
+      "n": 265,
+      "judge_pass_rate": 0.5018867924528302,
+      "n_human": 265,
+      "human_pass_rate": 0.8226415094339623
+    },
+    "understanding": {
+      "n": 93,
+      "judge_pass_rate": 0.44086021505376344,
+      "n_human": 93,
+      "human_pass_rate": 0.7741935483870968
+    },
+    "untyped": {
+      "n": 40,
+      "judge_pass_rate": 0.45,
+      "n_human": 40,
+      "human_pass_rate": 0.95
+    }
+  },
+  "judge_vs_human": {
+    "n": 519,
+    "agreement": 0.535645472061657,
+    "cohen_kappa": 0.14391020156736598,
+    "kappa_95ci": [
+      0.08288124755048581,
+      0.20541884375526717
+    ],
+    "confusion": {
+      "PASS": {
+        "PASS": 199,
+        "FAIL": 24
+      },
+      "FAIL": {
+        "PASS": 217,
+        "FAIL": 79
+      }
     }
   }
 }

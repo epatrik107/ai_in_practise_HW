@@ -3,24 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RAG Question Bank</title>
+<title>AI in Practice Question Bank</title>
 <style>
   :root { --bg: #fafaf9; --fg: #1c1917; --muted: #78716c; --line: #e7e5e4; --card: #fff; --pass: #15803d; --fail: #b91c1c; }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c; --card: #292524; --pass: #4ade80; --fail: #f87171; }
   }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
-  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
   h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.2rem; margin: 32px 0 8px; }
   .muted { color: var(--muted); }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 24px 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
   .stat { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
   .stat b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-  table.cm { border-collapse: collapse; margin: 8px 0 24px; }
-  .cm td, .cm th { border: 1px solid var(--line); padding: 6px 8px; text-align: center; font-variant-numeric: tabular-nums; }
+  .grid { display: flex; flex-wrap: wrap; gap: 24px; overflow-x: auto; }
+  table { border-collapse: collapse; margin: 8px 0; }
+  td, th { border: 1px solid var(--line); padding: 6px 8px; font-variant-numeric: tabular-nums; }
+  td { text-align: right; } th { text-align: left; }
+  caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .filters select, .filters input { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); }
+  .filters input { flex: 1; min-width: 180px; }
   .q { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
   .q h3 { font-size: 1rem; margin: 0 0 6px; }
-  .tag { font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; margin-right: 6px; }
+  .tag { font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; margin-right: 6px; white-space: nowrap; }
   .PASS { color: var(--pass); } .FAIL { color: var(--fail); }
   details { margin-top: 6px; color: var(--muted); font-size: .9rem; }
   summary { cursor: pointer; }
@@ -28,41 +35,92 @@
 </head>
 <body>
 <main>
-  <h1>LLM-generated question bank: Retrieval Augmented Generation</h1>
-  <p class="muted">40 exam questions generated from the AI in Practice RAG lecture slides, each checked by an LLM-as-judge against its source slide. 20 also rated by hand.</p>
+  <h1>LLM-generated question bank: AI in Practice</h1>
+  <p class="muted">Exam questions generated from all AI in Practice lecture slide decks, each checked by an LLM-as-judge against its source slide.
+    Each question also has a human rating. Expand “Human reasoning” to see why a question failed the manual review. Code and method: <a href="https://github.com/epatrik107/ai_in_practise_HW">GitHub</a>.</p>
   <div id="report"></div>
+  <h2>Questions</h2>
+  <div class="filters">
+    <select id="deck"><option value="">all lectures</option></select>
+    <select id="type"><option value="">all types</option></select>
+    <select id="verdict"><option value="">any judge verdict</option><option>PASS</option><option>FAIL</option></select>
+    <select id="human" aria-label="Human rating"><option value="">any human rating</option><option>PASS</option><option>FAIL</option></select>
+    <input id="search" type="search" placeholder="search questions and answers">
+  </div>
+  <p class="muted" id="count"></p>
   <div id="questions"></div>
 </main>
 <script>
 const pct = x => (100 * x).toFixed(0) + "%";
+const num = x => Number.isFinite(x) ? x.toFixed(2) : "n/a";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const tag = (who, v) => v ? `<span class="tag ${v}">${who}: ${v}</span>` : "";
+const $ = id => document.getElementById(id);
+
+const confusion = (title, a, b, c) => c ? `
+  <table><caption>${title} (n=${c.n})</caption>
+    <tr><th></th><th>${b} PASS</th><th>${b} FAIL</th></tr>
+    <tr><th>${a} PASS</th><td>${c.confusion.PASS.PASS}</td><td>${c.confusion.PASS.FAIL}</td></tr>
+    <tr><th>${a} FAIL</th><td>${c.confusion.FAIL.PASS}</td><td>${c.confusion.FAIL.FAIL}</td></tr>
+    <tr><th>agreement</th><td colspan="2">${pct(c.agreement)}</td></tr>
+    <tr><th>Cohen's κ [95% CI]</th><td colspan="2">${num(c.cohen_kappa)} [${num(c.kappa_95ci[0])}, ${num(c.kappa_95ci[1])}]</td></tr>
+  </table>` : "";
+
+const breakdown = (title, rows) => `
+  <table><caption>${title}</caption><tr><th></th><th>questions</th><th>judge PASS</th><th>human PASS (n)</th></tr>
+    ${Object.entries(rows).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v.n}</td><td>${pct(v.judge_pass_rate)}</td>
+      <td>${v.human_pass_rate == null ? "–" : `${pct(v.human_pass_rate)} (${v.n_human})`}</td></tr>`).join("")}
+  </table>`;
 
 fetch("data/report.json").then(r => r.ok ? r.json() : null).catch(() => null).then(r => {
-  if (!r) return document.getElementById("report").innerHTML = "<p class='muted'>Human rating not done yet.</p>";
-  const c = r.confusion;
-  document.getElementById("report").innerHTML = `
+  if (!r) return $("report").innerHTML = "<p class='muted'>Report not generated yet.</p>";
+  $("report").innerHTML = `
+    <h2>Data</h2>
     <div class="stats">
-      <div class="stat"><b>${pct(r.agreement)}</b>judge–human agreement (n=${r.n_rated})</div>
-      <div class="stat"><b>${Number.isFinite(r.cohen_kappa) ? r.cohen_kappa.toFixed(2) : "n/a"}</b>Cohen's kappa</div>
+      <div class="stat"><b>${r.n_decks}</b>lecture decks</div>
+      <div class="stat"><b>${r.n_slides}</b>slides with questions</div>
+      <div class="stat"><b>${r.n_words.toLocaleString("en")}</b>words of slide text</div>
+      <div class="stat"><b>${r.n_questions}</b>exam questions</div>
+    </div>
+    <h2>Quality check</h2>
+    <div class="stats">
       <div class="stat"><b>${pct(r.judge_pass_rate)}</b>judge PASS rate (all ${r.n_questions})</div>
-      <div class="stat"><b>${pct(r.human_pass_rate)}</b>human PASS rate</div>
+      <div class="stat"><b>${pct(r.human_pass_rate)}</b>human PASS rate (n=${r.judge_vs_human.n})</div>
+      <div class="stat"><b>${pct(r.judge_vs_human.agreement)}</b>judge–human agreement</div>
+      <div class="stat"><b>${num(r.judge_vs_human.cohen_kappa)}</b>Cohen’s κ (judge vs. human)</div>
     </div>
     <p class="muted">Generator <code>${esc(r.generator)}</code>, judge <code>${esc(r.judge)}</code> (local Ollama, temperature 0).</p>
-    <table class="cm"><tr><th></th><th>human PASS</th><th>human FAIL</th></tr>
-      <tr><th>judge PASS</th><td>${c.PASS.PASS}</td><td>${c.PASS.FAIL}</td></tr>
-      <tr><th>judge FAIL</th><td>${c.FAIL.PASS}</td><td>${c.FAIL.FAIL}</td></tr></table>`;
+    <div class="grid">
+      ${confusion("Judge vs. human", "judge", "human", r.judge_vs_human)}
+    </div>
+    <div class="grid">${breakdown("By lecture", r.by_deck)}${breakdown("By question type", r.by_type)}</div>`;
 });
 
 fetch("data/questions.json").then(r => r.json()).then(qs => {
-  document.getElementById("questions").innerHTML = qs.map(q => `
-    <div class="q">
-      <h3>Q${q.id}. ${esc(q.question)}</h3>
-      <div>${esc(q.answer)}</div>
-      <div style="margin-top:8px">${tag("judge", q.judge?.verdict)}${tag("human", q.human)}<span class="muted">slide ${q.page}</span></div>
-      ${q.judge ? `<details><summary>Judge reasoning</summary>${esc(q.judge.reasoning)}</details>` : ""}
-      <details><summary>Source slide</summary>${esc(q.source)}</details>
-    </div>`).join("");
+  for (const q of qs) q.type ??= "untyped";
+  qs.sort((a, b) => a.deck.localeCompare(b.deck) || a.page - b.page || a.id - b.id);
+  for (const [id, key] of [["deck", "deck"], ["type", "type"]])
+    $(id).innerHTML += [...new Set(qs.map(q => q[key]).filter(Boolean))].sort().map(v => `<option>${esc(v)}</option>`).join("");
+  const render = () => {
+    const f = Object.fromEntries(["deck", "type", "verdict", "human", "search"].map(id => [id, $(id).value]));
+    const s = f.search.toLowerCase();
+    const shown = qs.filter(q => (!f.deck || q.deck === f.deck) && (!f.type || q.type === f.type)
+      && (!f.verdict || q.judge?.verdict === f.verdict) && (!f.human || q.human === f.human)
+      && (!s || (q.question + " " + q.answer).toLowerCase().includes(s)));
+    $("count").textContent = `${shown.length} of ${qs.length} questions`;
+    $("questions").innerHTML = shown.map(q => `
+      <div class="q">
+        <h3>Q${q.id}. ${esc(q.question)}</h3>
+        <div>${esc(q.answer)}</div>
+        <div style="margin-top:8px">${tag("judge", q.judge?.verdict)}${tag("human", q.human)}
+          <span class="muted">${esc(q.deck)}, slide ${q.page}${q.type ? " · " + q.type : ""}</span></div>
+        ${q.human_reason ? `<details><summary>Human reasoning</summary>${esc(q.human_reason)}</details>` : ""}
+        ${q.judge ? `<details><summary>Judge reasoning</summary>${esc(q.judge.reasoning)}</details>` : ""}
+        <details><summary>Source slide</summary>${esc(q.source)}</details>
+      </div>`).join("");
+  };
+  for (const id of ["deck", "type", "verdict", "human", "search"]) $(id).addEventListener("input", render);
+  render();
 });
 </script>
 </body>
